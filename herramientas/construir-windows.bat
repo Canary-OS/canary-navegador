@@ -1,5 +1,5 @@
 @echo off
-rem Construir Canary Navegador 1.5.9 en el PC de Sergio (Windows).
+rem Construir Canary Navegador 1.6.0 en el PC de Sergio (Windows).
 rem Requisitos: Node.js 22+ y NSIS 3 (makensis en el PATH).
 setlocal
 cd /d "%~dp0.."
@@ -11,6 +11,6 @@ cd instalador
 makensis canary-navegador.nsi || exit /b 1
 cd ..
 echo.
-echo Instalador listo: dist\CanaryNavegador-Instalar-1.5.9.exe
-certutil -hashfile dist\CanaryNavegador-Instalar-1.5.9.exe SHA256
+echo Instalador listo: dist\CanaryNavegador-Instalar-1.6.0.exe
+certutil -hashfile dist\CanaryNavegador-Instalar-1.6.0.exe SHA256
 endlocal

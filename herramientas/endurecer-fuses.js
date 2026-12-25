@@ -1,4 +1,4 @@
-// 1.5.9 (fallos 7 y 8): endurece los fuses de Electron en el
+// 1.5.9 (fallos 7 y 8) + 1.5.10: endurece los fuses en el
 // .exe ya empaquetado. Uso:
 //   node herramientas/endurecer-fuses.js <ruta a CanaryNavegador.exe>
 // No se activa EnableEmbeddedAsarIntegrityValidation: exige
@@ -21,7 +21,13 @@ async function main() {
     [FuseV1Options.EnableNodeCliInspectArguments]: false,
     [FuseV1Options.EnableCookieEncryption]: true,
     [FuseV1Options.OnlyLoadAppFromAsar]: true,
-    [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
+    // 1.5.10: NO apagar este fuse mientras las páginas internas
+    // (interfaz, panel, inicio...) se sirvan con file:// desde
+    // dentro de app.asar. Apagarlo en la 1.5.9 hizo que en la app
+    // empaquetada file:// no alcanzara el asar: ERR_FILE_NOT_FOUND
+    // y ventana en blanco en el PC de Sergio (2026-12-25).
+    // Solo podrá apagarse migrando a un protocolo propio.
+    [FuseV1Options.GrantFileProtocolExtraPrivileges]: true,
     // LoadBrowserProcessSpecificV8Snapshot: se deja como venga.
   });
   console.log('Fuses endurecidos en ' + exe);

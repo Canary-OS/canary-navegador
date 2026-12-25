@@ -1,6 +1,6 @@
-; Instalador NSIS de Canary Navegador 1.5.9: .exe con el icono
+; Instalador NSIS de Canary Navegador 1.6.0: .exe con el icono
 ; del navegador (canario amarillo). Instala por usuario en
-; carpeta versionada (CanaryNavegador-1.5.9), sin admin.
+; carpeta versionada (CanaryNavegador-1.6.0), sin admin.
 ; 1.5.9 (fallo 9): entrada de desinstalación en el registro
 ; (aparece en «Aplicaciones instaladas»), aviso antes de
 ; cerrar el navegador en instalación manual, y limpieza de
@@ -9,16 +9,16 @@
 ; con /S (silencioso NSIS) desde el propio navegador, que ya
 ; se ha cerrado solo antes de lanzarlo.
 Unicode True
-Name "Canary Navegador 1.5.9"
-OutFile "..\dist\CanaryNavegador-Instalar-1.5.9.exe"
-InstallDir "$LOCALAPPDATA\CanaryNavegador-1.5.9"
+Name "Canary Navegador 1.6.0"
+OutFile "..\dist\CanaryNavegador-Instalar-1.6.0.exe"
+InstallDir "$LOCALAPPDATA\CanaryNavegador-1.6.0"
 RequestExecutionLevel user
 Icon "..\assets\canary-navegador.ico"
 UninstallIcon "..\assets\canary-navegador.ico"
-VIProductVersion "1.5.9.0"
+VIProductVersion "1.6.0.0"
 VIAddVersionKey "ProductName" "Canary Navegador"
 VIAddVersionKey "FileDescription" "Instalador de Canary Navegador"
-VIAddVersionKey "FileVersion" "1.5.9"
+VIAddVersionKey "FileVersion" "1.6.0"
 VIAddVersionKey "CompanyName" "CanaryOS"
 
 !include "MUI2.nsh"
@@ -50,7 +50,7 @@ Section "Instalar"
   ${If} $0 == "0"
     IfSilent cerrar
     MessageBox MB_YESNO|MB_ICONQUESTION \
-      "Canary Navegador está abierto y se cerrará para instalar la 1.5.9.$\n$\n¿Seguir?" \
+      "Canary Navegador está abierto y se cerrará para instalar la 1.6.0.$\n$\n¿Seguir?" \
       IDYES cerrar IDNO cancelar
     cancelar:
       Abort "Instalación cancelada."
@@ -71,7 +71,7 @@ Section "Instalar"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   ; Entrada en «Aplicaciones instaladas» (HKCU, sin admin).
   WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "DisplayName" "Canary Navegador"
-  WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "DisplayVersion" "1.5.9"
+  WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "DisplayVersion" "1.6.0"
   WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "Publisher" "CanaryOS"
   WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "DisplayIcon" "$INSTDIR\canary-navegador.ico"
   WriteRegStr HKCU "${CLAVE_DESINSTALAR}" "InstallLocation" "$INSTDIR"

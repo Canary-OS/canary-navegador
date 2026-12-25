@@ -34,7 +34,7 @@ const { esPaginaInternaExacta, PERMISOS_PREGUNTABLES, origenDe,
   motivoSospechoso, verificarFirmaManifiesto,
   manifiestoCoincide } = require('./seguridad'); // 1.5.9
 
-const VERSION = process.platform === 'linux' ? '1.0.8' : '1.5.9'; // Windows 1.5.9: arreglos de seguridad (ver ARREGLOS-NAVEGADOR-WINDOWS-1.5.9.md)
+const VERSION = process.platform === 'linux' ? '1.0.8' : '1.6.0'; // Windows 1.6.0 (antes 1.5.10): arreglo pantalla blanca 1.5.9 (fuse file://)
 
 // Linux 1.0.5 (24-12-2026): bucle al instalar la 1.0.4. Causa
 // probada con Electron empaquetado real: el binario instalado
@@ -527,7 +527,7 @@ function asegurarPanelDescargas(v) {
   const vista = new WebContentsView({
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--canary-src=' + __dirname], // 1.5.9: puente solo en rutas exactas
+      additionalArguments: ['--canary-src=' + encodeURIComponent(__dirname)], // 1.5.9: puente solo en rutas exactas
       contextIsolation: true, nodeIntegration: false, sandbox: true,
     },
   });
@@ -566,7 +566,7 @@ function asegurarPanelFlotante(v) {
   const vista = new WebContentsView({
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--canary-src=' + __dirname], // 1.5.9: puente solo en rutas exactas
+      additionalArguments: ['--canary-src=' + encodeURIComponent(__dirname)], // 1.5.9: puente solo en rutas exactas
       contextIsolation: true, nodeIntegration: false, sandbox: true,
     },
   });
@@ -1259,7 +1259,7 @@ function nuevaPestana(v, url) {
       // El preload solo expone la API en páginas internas propias
       // (ver preload.js); en webs no expone nada.
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--canary-src=' + __dirname], // 1.5.9: puente solo en rutas exactas
+      additionalArguments: ['--canary-src=' + encodeURIComponent(__dirname)], // 1.5.9: puente solo en rutas exactas
       contextIsolation: true, nodeIntegration: false, sandbox: true,
       ...(v.incognito ? { session: obtenerSesionIncognito() } : {}),
     },
@@ -1396,7 +1396,7 @@ function crearVentana(urlInicial, pestanaExistente, incognito) {
     backgroundColor: esIncognito || config.tema === 'oscuro' ? '#202124' : '#d7e3f2',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--canary-src=' + __dirname], // 1.5.9: puente solo en rutas exactas
+      additionalArguments: ['--canary-src=' + encodeURIComponent(__dirname)], // 1.5.9: puente solo en rutas exactas
       contextIsolation: true, nodeIntegration: false, sandbox: true,
     },
   });

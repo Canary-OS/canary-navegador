@@ -1,0 +1,13 @@
+Canary Navegador Windows 1.6.0
+Instalador: CanaryNavegador-Instalar-1.6.0.exe
+Tamaño: 158.876.498 bytes
+SHA-256: 51e5378a2d291e6b74df1204077a4ad0ce3c8bcd2b4554e77bbb7a1e197c161c
+
+La 1.6.0 es la misma versión que la 1.5.10 probada por Sergio en su
+PC real, renumerada por decisión suya. Incluye el arreglo de la
+pantalla blanca de la 1.5.9.
+
+El instalador .exe no va en este repositorio de código: se publica como
+descarga (release) aparte. Comprueba siempre que la huella SHA-256 del
+archivo descargado coincide con la de arriba antes de instalarlo.
+Aún sin firma Authenticode: Windows puede avisar de editor desconocido.

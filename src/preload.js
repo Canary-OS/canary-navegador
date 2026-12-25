@@ -24,7 +24,8 @@ function normalizarRuta(ruta) {
 }
 const argSrc = (process.argv || [])
   .find(a => String(a).startsWith('--canary-src='));
-const dirApp = argSrc ? String(argSrc).slice('--canary-src='.length) : '';
+let dirApp = argSrc ? String(argSrc).slice('--canary-src='.length) : '';
+try { dirApp = decodeURIComponent(dirApp); } catch {} // 1.5.10: viaja codificada (espacios)
 const PAGINAS_PUENTE = ['interfaz.html', 'panel.html',
   'descargas.html', 'descargas-pagina.html'];
 const esInterna = (() => {

@@ -1,4 +1,4 @@
-// Tests 1.5.9 sin GUI: node test/seguridad.test.js
+// Tests 1.6.0 sin GUI: node test/seguridad.test.js
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -11,9 +11,9 @@ let n = 0;
 const ok = (cond, msg) => { assert(cond, msg); n++; };
 
 // --- Puente: solo rutas exactas de la app ---
-const dirWin = 'C:\\Users\\Sergio\\AppData\\Local\\CanaryNavegador-1.5.9\\resources\\app.asar\\src';
+const dirWin = 'C:\\Users\\Sergio\\AppData\\Local\\CanaryNavegador-1.6.0\\resources\\app.asar\\src';
 ok(seg.esPaginaInternaExacta(
-  'file:///C:/Users/Sergio/AppData/Local/CanaryNavegador-1.5.9/resources/app.asar/src/panel.html',
+  'file:///C:/Users/Sergio/AppData/Local/CanaryNavegador-1.6.0/resources/app.asar/src/panel.html',
   dirWin), 'panel propio Windows');
 ok(!seg.esPaginaInternaExacta(
   'file:///C:/Users/Sergio/Downloads/panel.html', dirWin),
@@ -149,14 +149,43 @@ ok(ua.includes('canary-navegador Chrome/156'), 'UA con token y Chrome actual');
 ok(!ua.includes('1.5.9'), 'UA sin versión de Canary');
 ok(!ua.includes('Electron'), 'UA sin Electron');
 
-// --- Versión coherente 1.5.9 ---
+// --- Regresión 1.5.10: pantalla blanca en Windows real ---
+// La 1.5.9 apagó GrantFileProtocolExtraPrivileges sirviendo las
+// páginas internas con file:// desde dentro de app.asar: en la
+// app empaquetada eso da ERR_FILE_NOT_FOUND y la ventana queda
+// en blanco (foto de Sergio, 2026-12-25). Mientras las páginas
+// internas vayan por file://, ese fuse debe quedar encendido;
+// solo podrá apagarse migrando a un protocolo propio.
+const fuses = fs.readFileSync(path.join(__dirname, '..',
+  'herramientas', 'endurecer-fuses.js'), 'utf8');
+ok(!/GrantFileProtocolExtraPrivileges\]\s*:\s*false/.test(fuses),
+  'GrantFileProtocolExtraPrivileges NO apagado (file:// en asar)');
+ok(/GrantFileProtocolExtraPrivileges\]\s*:\s*true/.test(fuses),
+  'GrantFileProtocolExtraPrivileges encendido explícito');
+// El resto del endurecimiento se mantiene.
+ok(/RunAsNode\]\s*:\s*false/.test(fuses), 'RunAsNode apagado');
+ok(/OnlyLoadAppFromAsar\]\s*:\s*true/.test(fuses),
+  'OnlyLoadAppFromAsar encendido');
+ok(/EnableCookieEncryption\]\s*:\s*true/.test(fuses),
+  'EnableCookieEncryption encendido');
+// La ruta de la app viaja codificada: un nombre de usuario de
+// Windows con espacios no debe partir el argumento ni dejar
+// la interfaz sin puente.
+const mainTxt = fs.readFileSync(
+  path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+ok(mainTxt.includes("'--canary-src=' + encodeURIComponent(__dirname)"),
+  'canary-src codificado en main');
+ok(preload.includes('decodeURIComponent'),
+  'canary-src decodificado en preload');
+
+// --- Versión coherente 1.6.0 ---
 const pkg = JSON.parse(fs.readFileSync(
   path.join(__dirname, '..', 'package.json'), 'utf8'));
-ok(pkg.version === '1.5.9', 'package.json 1.5.9');
+ok(pkg.version === '1.6.0', 'package.json 1.6.0');
 ok(pkg.devDependencies.electron === '45.8.2', 'Electron fijado 45.8.2');
 const main = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
-ok(main.includes("? '1.0.8' : '1.5.9'"), 'VERSION Windows 1.5.9');
+ok(main.includes("? '1.0.8' : '1.6.0'"), 'VERSION Windows 1.6.0');
 ok(main.includes("spawn(bat, ['/S']"), 'actualizador usa /S');
 ok(!main.includes("bat + '\" /AUTO'") || main.includes("esExe"),
   '/AUTO solo para .bat heredado');
@@ -165,6 +194,6 @@ ok(main.includes('ventanaInterna'), 'validación IPC');
 const nsi = fs.readFileSync(path.join(__dirname, '..',
   'instalador', 'canary-navegador.nsi'), 'utf8');
 ok(nsi.includes('Uninstall\\CanaryNavegador'), 'NSIS escribe desinstalación');
-ok(nsi.includes('1.5.9'), 'NSIS 1.5.9');
+ok(nsi.includes('1.6.0'), 'NSIS 1.6.0');
 
-console.log('OK: ' + n + ' pruebas de seguridad 1.5.9');
+console.log('OK: ' + n + ' pruebas de seguridad 1.6.0');

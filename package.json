@@ -12,10 +12,10 @@
   "name": "canary-navegador",
   "private": true,
   "scripts": {
-    "empaquetar-windows": "electron-packager . CanaryNavegador --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/canary-navegador.ico --app-version=1.5.9 --win32metadata.CompanyName=CanaryOS --win32metadata.ProductName=\"Canary Navegador\" --ignore=\"^/dist$\" --ignore=\"^/node_modules$\" --ignore=\"^/test$\" --ignore=\"^/herramientas$\" --ignore=\"^/instalador$\"",
+    "empaquetar-windows": "electron-packager . CanaryNavegador --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/canary-navegador.ico --app-version=1.6.0 --win32metadata.CompanyName=CanaryOS --win32metadata.ProductName=\"Canary Navegador\" --ignore=\"^/dist$\" --ignore=\"^/node_modules$\" --ignore=\"^/test$\" --ignore=\"^/herramientas$\" --ignore=\"^/instalador$\"",
     "endurecer-fuses": "node herramientas/endurecer-fuses.js dist/CanaryNavegador-win32-x64/CanaryNavegador.exe",
     "probar": "node --check src/main.js && node --check src/preload.js && node --check src/seguridad.js && node --check src/bloqueador.js && node --check src/actualizacion.js && node --check src/descargas.js && node --check src/pantalla-completa.js && node --check src/descomprimir.js && node --check src/uso.js && node --check src/agente.js && node --check src/limpieza-youtube.js && node --check src/normalizar.js && node --check src/menu-contextual.js && node --check src/iconos.js && node test/seguridad.test.js",
     "start": "electron ."
   },
-  "version": "1.5.9"
+  "version": "1.6.0"
 }

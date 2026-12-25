@@ -1,4 +1,4 @@
-# Instalador grafico de Canary Navegador 1.5.9 (idea de Sergio):
+# Instalador grafico de Canary Navegador 1.6.0 (idea de Sergio):
 # imagen del navegador, boton Siguiente, terminos y condiciones
 # de uso y barra de progreso avanzando mientras se instala, como
 # un programa normal. La actualizacion automatica NO pasa por
@@ -6,7 +6,7 @@
 # 1.5.9 (foto Sergio: «Windows o el antivirus bloquean la carpeta
 # tras 10 intentos»): ya NO se renombra ni se borra la carpeta vieja
 # en uso. Se instala en carpeta NUEVA versionada al lado
-# (CanaryNavegador-1.5.9), los accesos directos apuntan a la nueva y
+# (CanaryNavegador-1.6.0), los accesos directos apuntan a la nueva y
 # la vieja se limpia despues solo si se puede; si no, queda sin
 # molestar. Progreso visible tambien en /AUTO y registro en
 # %LOCALAPPDATA%\Temp\canary-instalador.log (ruta real, foto Sergio:
@@ -17,7 +17,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-$Version = '1.5.9'
+$Version = '1.6.0'
 $Origen = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Base = $env:LOCALAPPDATA
 $DestinoViejo = Join-Path $Base 'CanaryNavegador'

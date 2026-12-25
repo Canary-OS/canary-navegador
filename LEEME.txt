@@ -4,6 +4,13 @@ Canary Navegador para Windows 💙💛
 El mismo navegador ligero de CanaryOS Lite, en versión Windows.
 Puedes usarlo portable (descomprimir y abrir) o instalarlo como app.
 
+Versión 1.6.0 — la que abre bien:
+- Misma versión que la 1.5.10 que Sergio probó en su PC real,
+  renumerada a 1.6.0 por decisión suya. Incluye el arreglo de
+  la pantalla blanca de la 1.5.9 y todos los arreglos de
+  seguridad: motor Chromium 156, permisos que preguntan,
+  puente interno cerrado y actualizaciones con huella.
+
 Versión 1.5.7 — corrección pedida por Sergio:
 - El instalador fallaba con «Windows o el antivirus bloquean la
   carpeta tras 10 intentos» al intentar renombrar la carpeta
