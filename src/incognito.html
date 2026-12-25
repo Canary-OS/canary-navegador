@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Incógnito — Canary Navegador</title>
+<style>
+body{font-family:"Segoe UI",sans-serif;background:#1f1f1f;color:#fff;
+margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gafas{font-size:64px}.amarillo{color:#ffd600}
+h1{margin:6px 0;font-size:34px}p{opacity:.85;margin:4px 0 22px;max-width:560px;text-align:center;line-height:1.5}
+form{display:flex;gap:8px;width:min(560px,90vw)}
+input{flex:1;padding:13px 16px;border:1px solid #555;border-radius:24px;font-size:16px;background:#2b2b2b;color:#fff}
+button{padding:13px 22px;border:0;border-radius:24px;background:#ffd600;color:#202124;
+font-weight:bold;font-size:16px;cursor:pointer}
+.enlaces{margin-top:26px}.enlaces a{color:#fff;margin:0 10px}
+</style></head><body>
+<div class="gafas" data-icono="gafas" data-tam="72"></div>
+<h1>Modo <span class="amarillo">incógnito</span></h1>
+<p>Lo que visites en esta ventana no se guarda en el historial, y las
+cookies y datos de las páginas se borran al cerrar todas las ventanas
+de incógnito. Los archivos que descargues sí quedan en tu PC.</p>
+<form id="buscador" action="https://www.google.com/search" method="get">
+<input id="q" name="q" placeholder="Busca en internet o escribe una dirección, ej. google.com" autofocus>
+<button type="submit">Buscar</button></form>
+<div class="enlaces">
+<a href="https://es.wikipedia.org">Wikipedia</a>
+<a href="https://www.youtube.com">YouTube</a>
+<a href="https://www.google.com">Google</a>
+</div>
+<script src="iconos.js"></script>
+<script>
+// Si escribe un dominio (google.com) va directo; si no, busca.
+document.getElementById('buscador').addEventListener('submit',function(e){
+  var t=document.getElementById('q').value.trim();
+  if(/^https?:\/\//i.test(t)){e.preventDefault();location.href=t;return;}
+  if(!/\s/.test(t)&&(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d{1,5})?([/?#].*)?$/i.test(t))){
+    e.preventDefault();location.href='https://'+t;return;}
+  if(!/\s/.test(t)&&/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d{1,5})?([/?#].*)?$/i.test(t)){
+    e.preventDefault();location.href='http://'+t;}
+});
+</script></body></html>

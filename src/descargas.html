@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Descargas</title>
+<style>
+*{box-sizing:border-box}
+/* 0.9.5: claro de fábrica, oscuro opcional; incógnito siempre oscuro. */
+body{margin:0;font-family:"Segoe UI",sans-serif;background:transparent;color:#1e293b;overflow:hidden;padding:6px}
+#tarjeta{position:relative;background:#fff;border:1px solid #cbd5e1;border-radius:12px;
+box-shadow:0 10px 32px rgba(15,23,42,.3);padding:10px 6px 8px}
+.cabecera{display:flex;align-items:center;gap:2px;padding:0 6px 6px}
+.cabecera h2{margin:0;font-size:16px;font-weight:600}
+.cabecera .hueco{flex:1}
+.cabecera button{border:0;background:transparent;color:#334155;cursor:pointer;
+font-size:15px;width:32px;height:32px;border-radius:8px}
+.cabecera button:hover{background:#e2e8f0}
+#buscar{width:calc(100% - 12px);margin:0 6px 8px;padding:8px 11px;border-radius:8px;
+border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;outline:none;display:none}
+.menu{display:none;flex-direction:column;padding:4px;position:absolute;
+top:46px;right:10px;width:min(320px,calc(100% - 20px));z-index:10;
+background:#fff;border:1px solid #cbd5e1;border-radius:10px;
+box-shadow:0 12px 32px rgba(15,23,42,.3)}
+.menu button{border:0;background:transparent;color:#1e293b;cursor:pointer;
+font-size:13px;text-align:left;padding:9px 14px;border-radius:8px}
+.menu button:hover{background:#f1f5f9}
+#lista{max-height:320px;overflow:auto}
+.item{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px}
+.item:hover{background:#f1f5f9}
+.icono{font-size:20px;line-height:1.25}
+.datos{flex:1;min-width:0}
+.nombre{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nombre.abrible{cursor:pointer}
+.nombre.quitado{text-decoration:line-through;color:#94a3b8}
+.sub{font-size:12px;color:#64748b;margin-top:1px;word-break:break-all}
+.sub a{color:#1d4ed8;cursor:pointer;text-decoration:none}
+.sub a:hover{text-decoration:underline}
+.acciones{display:flex;gap:1px}
+.acciones button{border:0;background:transparent;color:#475569;cursor:pointer;
+font-size:14px;width:28px;height:28px;border-radius:8px}
+.acciones button:hover{background:#e2e8f0;color:#0f172a}
+progress{width:100%;height:5px;margin-top:5px}
+.nota{color:#64748b;font-size:12px;padding:4px 8px;margin:0;word-break:break-all}
+body.oscuro,body.incognito{color:#fff}
+body.oscuro #tarjeta,body.incognito #tarjeta{background:#2b2b2b;border-color:#454545}
+body.oscuro .cabecera button,body.incognito .cabecera button{color:#fff}
+body.oscuro .cabecera button:hover,body.incognito .cabecera button:hover,
+body.oscuro .item:hover,body.incognito .item:hover,
+body.oscuro .menu button:hover,body.incognito .menu button:hover{background:#3a3a3a}
+body.oscuro #buscar,body.incognito #buscar{border-color:#555;background:#1f1f1f;color:#fff}
+body.oscuro .menu,body.incognito .menu{background:#333;border-color:#4a4a4a}
+body.oscuro .menu button,body.incognito .menu button{color:#fff}
+body.oscuro .sub,body.incognito .sub,body.oscuro .nota,body.incognito .nota{color:#9a9a9a}
+body.oscuro .sub a,body.incognito .sub a{color:#7db8ff}
+body.oscuro .acciones button,body.incognito .acciones button{color:#ccc}
+body.oscuro .acciones button:hover,body.incognito .acciones button:hover{background:#4a4a4a;color:#fff}
+</style></head><body>
+<div id="tarjeta">
+  <div class="cabecera">
+    <h2>Descargas</h2><div class="hueco"></div>
+    <button id="carpeta" title="Abrir carpeta de descargas" data-icono="carpeta" data-tam="18"></button>
+    <button id="lupa" title="Buscar en descargas" data-icono="lupa" data-tam="18"></button>
+    <button id="puntos" title="Más opciones">⋯</button>
+    <button id="cerrar" title="Cerrar">×</button>
+  </div>
+  <input id="buscar" placeholder="Buscar descargas…">
+  <div class="menu" id="menu">
+    <button id="abrir-pagina">Abrir página de descargas</button>
+    <button id="limpiar"><span data-icono="papelera"></span> Limpiar todo el historial de descargas</button>
+    <button id="config-descargas"><span data-icono="engranaje"></span> Configuración de descargas</button>
+    <button id="ocultar-boton">Ocultar botón de descargas en la barra de herramientas</button>
+  </div>
+  <div id="lista"></div>
+  <p class="nota" id="nota"></p>
+</div>
+<script src="iconos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let datos={descargas:[],incognito:false};
+let texto='';
+function sinAcentos(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function iconoArchivo(nombre){
+  const ext=(String(nombre||'').split('.').pop()||'').toLowerCase();
+  if(['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext))return 'imagen';
+  if(['mp3','wav','ogg','flac','m4a'].includes(ext))return 'musica';
+  if(['mp4','mkv','avi','mov','webm'].includes(ext))return 'video';
+  if(['zip','rar','7z','tar','gz'].includes(ext)||/\.parte\d+$/.test(nombre||''))return 'paquete';
+  if(ext==='pdf')return 'libro';
+  if(['exe','msi','bat'].includes(ext))return 'engranaje';
+  if(['doc','docx','txt','md'].includes(ext))return 'documento';
+  return 'documento';
+}
+function avisarAlto(){
+  requestAnimationFrame(()=>canary.altoPanelDescargas(
+    Math.ceil(document.getElementById('tarjeta').offsetHeight)+12));
+}
+function pintar(){
+  document.body.classList.toggle('incognito',!!datos.incognito);
+  document.body.classList.toggle('oscuro',
+    !datos.incognito&&!!datos.config&&datos.config.tema==='oscuro');
+  const lista=$('lista');
+  const scroll=lista.scrollTop;
+  lista.innerHTML='';
+  const q=sinAcentos(texto.trim());
+  const items=(datos.descargas||[]).filter(d=>!q||sinAcentos(d.nombre).includes(q));
+  if(!items.length){
+    const p=document.createElement('p');p.className='nota';
+    p.textContent=q?'Ninguna descarga coincide con la búsqueda.'
+      :'Todavía no hay descargas.';
+    lista.appendChild(p);
+  }
+  for(const item of items){
+    const estado=item.estadoVisual||item.estado;
+    const d=document.createElement('div');d.className='item';
+    const iconoEl=document.createElement('div');iconoEl.className='icono';
+    iconoEl.innerHTML=window.icono(iconoArchivo(item.nombre),22);
+    const datosItem=document.createElement('div');datosItem.className='datos';
+    const nombre=document.createElement('div');
+    nombre.className='nombre'+(estado==='quitado'?' quitado':'')
+      +(estado==='terminada'?' abrible':'');
+    nombre.textContent=item.nombre;nombre.title=item.ruta||item.nombre;
+    if(estado==='terminada')nombre.onclick=()=>canary.abrirDescarga(item.ruta);
+    const sub=document.createElement('div');sub.className='sub';
+    if(estado==='descargando'){
+      sub.textContent='Descargando… '+item.progreso+'%';
+    }else if(estado==='terminada'){
+      const a=document.createElement('a');a.textContent='Abrir archivo';
+      a.onclick=()=>canary.abrirDescarga(item.ruta);sub.appendChild(a);
+    }else if(estado==='quitado'){
+      sub.textContent='Quitados';
+    }else{
+      sub.append('No se completó');
+      if(item.url){
+        sub.append(' · ');
+        const a=document.createElement('a');a.textContent='Reintentar';
+        a.onclick=()=>canary.reintentarDescarga(item.id);sub.appendChild(a);
+      }
+    }
+    datosItem.append(nombre,sub);
+    if(estado==='descargando'){
+      const pr=document.createElement('progress');pr.max=100;pr.value=item.progreso;
+      datosItem.appendChild(pr);
+    }
+    const acciones=document.createElement('div');acciones.className='acciones';
+    if(estado==='terminada'){
+      const mostrar=document.createElement('button');mostrar.innerHTML=icono('carpeta');
+      mostrar.title='Ver en carpeta';
+      mostrar.onclick=()=>canary.mostrarDescarga(item.ruta);
+      acciones.appendChild(mostrar);
+    }
+    if(estado!=='descargando'){
+      const quitar=document.createElement('button');quitar.textContent='×';
+      quitar.title='Quitar de la lista (no borra el archivo)';
+      quitar.onclick=()=>canary.quitarDescarga(item.id);
+      acciones.appendChild(quitar);
+    }
+    d.append(iconoEl,datosItem,acciones);
+    lista.appendChild(d);
+  }
+  lista.scrollTop=scroll;
+  $('nota').textContent=datos.incognito
+    ?'En incógnito esta lista se borra al cerrar la ventana. Los archivos quedan en tu PC.'
+    :('Se guarda en: '+(datos.carpetaDescargasEfectiva||'Descargas')
+      +' — pulsa el botón de carpeta para abrirla.');
+  avisarAlto();
+}
+$('carpeta').onclick=()=>canary.abrirCarpetaDescargas();
+$('abrir-pagina').onclick=()=>{cerrarMenu();canary.abrirPaginaDescargas();};
+$('config-descargas').onclick=()=>{cerrarMenu();canary.configuracionDescargas();};
+$('ocultar-boton').onclick=()=>{canary.guardarConfig({ocultarBotonDescargas:true});canary.cerrarPanelDescargas();};
+$('cerrar').onclick=()=>canary.cerrarPanelDescargas();
+$('lupa').onclick=()=>{
+  const b=$('buscar');
+  b.style.display=b.style.display==='block'?'none':'block';
+  if(b.style.display==='block')b.focus();else{texto='';b.value='';pintar();}
+  avisarAlto();
+};
+function cerrarMenu(){$('menu').style.display='none';}
+$('puntos').onclick=e=>{
+  e.stopPropagation();
+  const m=$('menu');
+  m.style.display=m.style.display==='flex'?'none':'flex';
+  // Sin avisarAlto: el menú flota encima y el panel no crece.
+};
+document.addEventListener('click',e=>{
+  if(!$('menu').contains(e.target))cerrarMenu();
+});
+$('limpiar').onclick=()=>{cerrarMenu();canary.limpiarDescargas();};
+$('buscar').addEventListener('input',e=>{texto=e.target.value;pintar();});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('menu').style.display==='flex')cerrarMenu();
+  else canary.cerrarPanelDescargas();
+});
+canary.alEstado(d=>{datos=d;pintar();});
+canary.pedirEstado();
+</script></body></html>

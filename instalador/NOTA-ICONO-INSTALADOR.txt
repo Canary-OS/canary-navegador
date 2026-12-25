@@ -1,0 +1,5 @@
+Nota de Sergio (23-12-2026): el instalador Windows debe llevar el
+icono ola del navegador. Cumplido en 1.5.7: instalador .exe NSIS
+(CanaryNavegador-Instalar-1.5.7.exe) compilado con makensis y
+canary-navegador.nsi (Icon + MUI_ICON con assets/canary-navegador.ico);
+icono verificado incrustado en el .exe.

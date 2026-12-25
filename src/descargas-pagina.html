@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Descargas</title>
+<style>
+*{box-sizing:border-box}
+/* 0.9.5: claro de fábrica, oscuro opcional. */
+body{margin:0;font-family:"Segoe UI",sans-serif;background:#f4f7fb;color:#1e293b;padding:28px}
+h1{font-size:24px;font-weight:600;margin:0 0 18px}
+#buscar{width:min(560px,100%);padding:11px 16px;border-radius:24px;border:1px solid #cbd5e1;
+background:#fff;color:#0f172a;font-size:14px;outline:none;margin-bottom:14px}
+.item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;
+border-radius:12px;padding:13px 16px;margin-bottom:9px;max-width:760px}
+.icono{font-size:24px}.datos{flex:1;min-width:0}
+.nombre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nombre.quitado{text-decoration:line-through;color:#94a3b8}
+.sub{font-size:13px;color:#64748b;margin-top:2px;word-break:break-all}
+.sub a{color:#1d4ed8;cursor:pointer;text-decoration:none}
+button{border:0;background:transparent;color:#475569;cursor:pointer;font-size:16px}
+#abrir-carpeta{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:8px;
+padding:8px 14px;font-size:14px;margin:0 0 14px 8px}
+progress{width:100%;height:5px;margin-top:6px}
+.nota{color:#64748b;word-break:break-all}
+body.oscuro{background:#202124;color:#e8eaed}
+body.oscuro #buscar{border-color:#5f6368;background:#35363a;color:#fff}
+body.oscuro .item{background:#2b2b2b;border-color:#3c4043}
+body.oscuro .sub,body.oscuro .nota{color:#9aa0a6}
+body.oscuro .sub a{color:#8ab4f8}
+body.oscuro button{color:#dadce0}
+body.oscuro #abrir-carpeta{background:#35363a;border-color:#555;color:#fff}
+</style></head><body>
+<h1>Descargas</h1>
+<input id="buscar" placeholder="Buscar descargas…">
+<button id="abrir-carpeta"><span data-icono="carpeta"></span> Abrir carpeta de descargas</button>
+<p class="nota" id="carpeta"></p>
+<div id="lista"></div>
+<script src="iconos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let datos={descargas:[]};let texto='';
+function sinAcentos(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function pintar(){
+  document.body.classList.toggle('oscuro',
+    !!datos.config&&datos.config.tema==='oscuro');
+  $('carpeta').textContent='Se guarda en: '
+    +(datos.carpetaDescargasEfectiva||'Descargas');
+  const lista=$('lista');lista.innerHTML='';
+  const q=sinAcentos(texto.trim());
+  const items=(datos.descargas||[]).filter(d=>!q||sinAcentos(d.nombre).includes(q));
+  if(!items.length){const p=document.createElement('p');p.className='nota';
+    p.textContent='Todavía no hay descargas.';lista.appendChild(p);}
+  for(const item of items){
+    const estado=item.estadoVisual||item.estado;
+    const d=document.createElement('div');d.className='item';
+    const icono=document.createElement('div');icono.className='icono';icono.innerHTML=window.icono('documento',28);
+    const datosItem=document.createElement('div');datosItem.className='datos';
+    const nombre=document.createElement('div');
+    nombre.className='nombre'+(estado==='quitado'?' quitado':'');
+    nombre.textContent=item.nombre;nombre.title=item.ruta||'';
+    const sub=document.createElement('div');sub.className='sub';
+    if(estado==='descargando')sub.textContent='Descargando… '+item.progreso+'%';
+    else if(estado==='terminada'){const a=document.createElement('a');
+      a.textContent='Abrir archivo';a.onclick=()=>canary.abrirDescarga(item.ruta);
+      sub.appendChild(a);}
+    else if(estado==='quitado')sub.textContent='Quitados';
+    else sub.textContent='No se completó';
+    datosItem.append(nombre,sub);
+    if(estado==='descargando'){const pr=document.createElement('progress');
+      pr.max=100;pr.value=item.progreso;datosItem.appendChild(pr);}
+    d.append(icono,datosItem);
+    if(estado!=='descargando'){const x=document.createElement('button');
+      x.textContent='×';x.title='Quitar de la lista';
+      x.onclick=()=>canary.quitarDescarga(item.id);d.appendChild(x);}
+    lista.appendChild(d);
+  }
+}
+$('buscar').addEventListener('input',e=>{texto=e.target.value;pintar();});
+$('abrir-carpeta').onclick=()=>canary.abrirCarpetaDescargas();
+canary.alEstado(d=>{datos=d;pintar();});
+canary.pedirEstado();
+</script></body></html>

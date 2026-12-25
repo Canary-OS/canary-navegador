@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Panel</title>
+<style>
+*{box-sizing:border-box}
+/* 0.9.5: tema claro de fábrica; oscuro opcional en Configuración.
+   Incógnito sigue siempre oscuro, como señal visual. */
+body{margin:0;font-family:"Segoe UI",sans-serif;background:transparent;color:#1e293b;overflow:hidden;padding:6px}
+#tarjeta{background:#fff;border:1px solid #cbd5e1;border-radius:12px;
+box-shadow:0 10px 32px rgba(15,23,42,.25);padding:10px 12px}
+.cabecera{display:flex;align-items:center;padding-bottom:4px}
+.cabecera h2{margin:0;font-size:16px;color:#0f172a;flex:1}
+.cabecera button{border:0;background:transparent;color:#475569;cursor:pointer;
+font-size:16px;width:30px;height:30px;border-radius:8px}
+.cabecera button:hover{background:#e2e8f0}
+#contenido{max-height:520px;overflow:auto}
+.item{padding:8px;border-radius:8px;cursor:pointer}
+.item:hover{background:#f1f5f9}
+.item small{display:block;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acciones{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.acciones button,.mini{border:1px solid #cbd5e1;background:#f1f5f9;color:#1e293b;border-radius:8px;
+padding:7px 12px;cursor:pointer;font-size:13px}
+.acciones button.peligro{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;
+padding:9px 4px;border-bottom:1px solid #e2e8f0;font-size:14px}
+select{padding:6px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;max-width:55%}
+.nota{color:#64748b;font-size:13px;word-break:break-all}
+h3{margin:14px 0 4px;font-size:15px;color:#0f172a}
+.fav{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.fav:hover{background:#f1f5f9}
+.fav .txt{flex:1;min-width:0}
+.fav strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.fav small{display:block;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav button{border:0;background:transparent;color:#475569;cursor:pointer;font-size:15px;width:28px;height:28px;border-radius:8px;flex:none}
+.fav button:hover{background:#e2e8f0;color:#0f172a}
+body.oscuro{color:#e8eaed}
+body.oscuro #tarjeta{background:#2b2b2b;border-color:#454545}
+body.oscuro .cabecera h2,body.oscuro h3{color:#fff}
+body.oscuro .cabecera button{color:#ccc}
+body.oscuro .cabecera button:hover,body.oscuro .item:hover,body.oscuro .fav:hover{background:#3a3a3a}
+body.oscuro .item small,body.oscuro .nota,body.oscuro .fav small{color:#9aa0a6}
+body.oscuro .acciones button,body.oscuro .mini{border-color:#555;background:#3a3a3a;color:#fff}
+body.oscuro .acciones button.peligro{background:#5f2120;border-color:#7a2e2d;color:#f2b8b5}
+body.oscuro label{border-color:#454545}
+body.oscuro select{border-color:#555;background:#1f1f1f;color:#fff}
+body.oscuro .fav button{color:#ccc}
+body.oscuro .fav button:hover{background:#4a4a4a;color:#fff}
+body.incognito #tarjeta{background:#2b2b2b;border-color:#454545;color:#fff}
+body.incognito .cabecera h2{color:#ffd600}
+body.incognito .cabecera button{color:#ccc}
+body.incognito .cabecera button:hover,body.incognito .item:hover{background:#3a3a3a}
+body.incognito label{border-color:#454545}
+body.incognito .nota,body.incognito .item small{color:#9a9a9a}
+</style></head><body>
+<div id="tarjeta">
+  <div class="cabecera"><h2 id="titulo"></h2>
+  <button id="cerrar" title="Cerrar">×</button></div>
+  <div id="contenido"></div>
+</div>
+<script src="iconos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let datos={favoritos:[],historial:[],config:{},panelAbierto:''};
+let usoBase=0,usoRecibido=Date.now(),usoActivo=false,favoritosPlegados=false;
+function textoUso(seg){
+  seg=Math.max(0,Math.floor(seg||0));
+  const d=Math.floor(seg/86400),h=Math.floor(seg%86400/3600),m=Math.floor(seg%3600/60);
+  if(d>0)return d+(d===1?' día ':' días ')+h+' h '+m+' min';
+  if(h>0)return h+' h '+m+' min';
+  if(m>0)return m+' min';
+  return 'menos de 1 min';
+}
+setInterval(()=>{
+  const el=document.getElementById('tiempo-uso');
+  if(el)el.textContent=textoUso(usoBase+(usoActivo?(Date.now()-usoRecibido)/1000:0));
+},1000);
+function avisarAlto(){
+  requestAnimationFrame(()=>canary.altoPanelFlotante(
+    Math.ceil($('tarjeta').offsetHeight)+12));
+}
+function pintar(){
+  document.body.classList.toggle('incognito',!!datos.incognito);
+  document.body.classList.toggle('oscuro',
+    !datos.incognito&&!!datos.config&&datos.config.tema==='oscuro');
+  const titulo=datos.panelAbierto||'';
+  $('titulo').textContent=titulo;
+  const panel=$('contenido');const scroll=panel.scrollTop;
+  panel.innerHTML='';
+  if(titulo==='Historial'||titulo==='Favoritos'){
+    const items=(titulo==='Historial'?datos.historial:datos.favoritos)||[];
+    if(titulo==='Historial'&&items.length){
+      const acc=document.createElement('div');acc.className='acciones';
+      const b=document.createElement('button');b.className='peligro';b.innerHTML=icono('papelera')+' Borrar historial';
+      b.onclick=()=>{if(confirm('¿Borrar todo el historial?'))canary.borrarHistorial();};
+      acc.appendChild(b);panel.appendChild(acc);
+    }
+    if(!items.length){const p=document.createElement('p');
+      p.textContent=(titulo==='Historial'&&datos.incognito)
+        ?'En incógnito no se guarda el historial.':'Todavía no hay nada aquí.';
+      panel.appendChild(p);}
+    for(const item of items.slice(0,200)){
+      const d=document.createElement('div');d.className='item';
+      const fuerte=document.createElement('strong');fuerte.textContent=item.titulo||item.url;
+      const pequeno=document.createElement('small');pequeno.textContent=item.url;
+      d.append(fuerte,pequeno);
+      d.onclick=()=>{canary.cerrarPanel();canary.abrirEnlace(item.url);};
+      panel.appendChild(d);
+    }
+  } else if(titulo==='Configuración'){
+    const cfg=datos.config||{};
+    const filaBuscador=document.createElement('label');
+    filaBuscador.append('Buscador');
+    const sel=document.createElement('select');
+    for(const [valor,nombre] of [['google','Google']]){
+      const o=document.createElement('option');o.value=valor;o.textContent=nombre;
+      if(cfg.buscador===valor)o.selected=true;sel.appendChild(o);
+    }
+    sel.onchange=()=>canary.guardarConfig({buscador:sel.value});
+    filaBuscador.appendChild(sel);panel.appendChild(filaBuscador);
+    const filaTema=document.createElement('label');
+    filaTema.append('Tema');
+    const selTema=document.createElement('select');
+    for(const [valor,nombre] of [['claro','Claro (de fábrica)'],['oscuro','Oscuro']]){
+      const o=document.createElement('option');o.value=valor;o.textContent=nombre;
+      if((cfg.tema||'claro')===valor)o.selected=true;selTema.appendChild(o);
+    }
+    selTema.onchange=()=>canary.guardarConfig({tema:selTema.value});
+    filaTema.appendChild(selTema);panel.appendChild(filaTema);
+    const filaBloqueo=document.createElement('label');
+    filaBloqueo.append('Bloqueador de anuncios');
+    const chk=document.createElement('input');chk.type='checkbox';chk.checked=!!cfg.bloqueador;
+    chk.onchange=()=>canary.guardarConfig({bloqueador:chk.checked});
+    filaBloqueo.appendChild(chk);panel.appendChild(filaBloqueo);
+    const nota=document.createElement('p');nota.className='nota';
+    nota.textContent='Anuncios bloqueados en esta sesión: '+(datos.anunciosBloqueados||0)
+      +'. En YouTube oculta los anuncios y pulsa «Saltar anuncio» cuando aparece.';
+    panel.appendChild(nota);
+    const filaCarpeta=document.createElement('label');
+    filaCarpeta.append('Carpeta de descargas');
+    const btnCarpeta=document.createElement('button');btnCarpeta.className='mini';
+    btnCarpeta.innerHTML=icono('carpeta')+' Cambiar carpeta…';
+    btnCarpeta.onclick=()=>canary.elegirCarpetaDescargas();
+    filaCarpeta.appendChild(btnCarpeta);panel.appendChild(filaCarpeta);
+    const notaCarpeta=document.createElement('p');notaCarpeta.className='nota';
+    notaCarpeta.textContent=(datos.carpetaDescargasPersonalizada
+      ?'Carpeta elegida por ti: ':'Carpeta Descargas del sistema: ')
+      +(datos.carpetaDescargasEfectiva||'Descargas');
+    panel.appendChild(notaCarpeta);
+    const accCarpeta=document.createElement('div');accCarpeta.className='acciones';
+    const abrirCarpeta=document.createElement('button');abrirCarpeta.innerHTML=icono('carpeta')+' Abrir esa carpeta';
+    abrirCarpeta.onclick=()=>canary.abrirCarpetaDescargas();
+    accCarpeta.appendChild(abrirCarpeta);
+    if(cfg.carpetaDescargas){
+      const restablecer=document.createElement('button');
+      restablecer.textContent='Usar la carpeta Descargas del sistema';
+      restablecer.onclick=()=>canary.guardarConfig({carpetaDescargas:''});
+      accCarpeta.appendChild(restablecer);
+    }
+    panel.appendChild(accCarpeta);
+    const filaPreguntar=document.createElement('label');
+    filaPreguntar.append('Preguntar dónde guardar cada archivo');
+    const chkPreguntar=document.createElement('input');chkPreguntar.type='checkbox';
+    chkPreguntar.checked=!!cfg.preguntarDondeGuardar;
+    chkPreguntar.onchange=()=>canary.guardarConfig({preguntarDondeGuardar:chkPreguntar.checked});
+    filaPreguntar.appendChild(chkPreguntar);panel.appendChild(filaPreguntar);
+    const filaBotonDescargas=document.createElement('label');
+    filaBotonDescargas.append('Mostrar botón de descargas en la barra');
+    const chkBoton=document.createElement('input');chkBoton.type='checkbox';
+    chkBoton.checked=!cfg.ocultarBotonDescargas;
+    chkBoton.onchange=()=>canary.guardarConfig({ocultarBotonDescargas:!chkBoton.checked});
+    filaBotonDescargas.appendChild(chkBoton);panel.appendChild(filaBotonDescargas);
+    const act=datos.actualizacion||{estado:'sin-comprobar',mensaje:''};
+    const filaAct=document.createElement('label');
+    filaAct.append('Actualización del navegador');
+    const btnAct=document.createElement('button');btnAct.className='mini';
+    if(act.estado==='error'&&act.asset){
+      btnAct.innerHTML=icono('actualizar')+' Reintentar instalación automática '+(act.versionNueva||'');
+      btnAct.onclick=()=>canary.instalarActualizacion();
+    }else if(act.estado==='lista'){
+      btnAct.innerHTML=icono('check')+' Instalar actualización '+(act.versionNueva||'')+' y reiniciar';
+      btnAct.onclick=()=>canary.instalarActualizacion();
+    }else if(act.estado==='nueva'&&act.asset){
+      btnAct.innerHTML=icono('descargar')+' Descargar e instalar actualización '+(act.versionNueva||'');
+      btnAct.onclick=()=>canary.instalarActualizacion();
+    }else if(act.estado==='nueva'){
+      // Hay versión nueva pero aún sin paquete para esta plataforma:
+      // se vuelve a buscar aquí, sin abrir CanaryOS Update.
+      btnAct.innerHTML=icono('actualizar')+' Volver a buscar actualización';
+      btnAct.onclick=()=>canary.buscarActualizacion();
+    }else if(act.estado==='descargando'||act.estado==='instalando'){
+      btnAct.textContent=act.estado==='descargando'?'Descargando…':'Instalando…';
+      btnAct.disabled=true;
+    }else{
+      btnAct.innerHTML=act.estado==='comprobando'?'Buscando…':icono('actualizar')+' Actualizar navegador';
+      btnAct.disabled=act.estado==='comprobando';
+      btnAct.onclick=()=>canary.buscarActualizacion();
+    }
+    filaAct.appendChild(btnAct);panel.appendChild(filaAct);
+    const filaAuto=document.createElement('label');
+    filaAuto.append('Buscar y descargar actualizaciones solo, en segundo plano');
+    const chkAuto=document.createElement('input');chkAuto.type='checkbox';
+    chkAuto.checked=cfg.actualizacionesAutomaticas!==false;
+    chkAuto.onchange=()=>canary.guardarConfig({actualizacionesAutomaticas:chkAuto.checked});
+    filaAuto.appendChild(chkAuto);panel.appendChild(filaAuto);
+    if(act.mensaje){
+      const notaAct=document.createElement('p');notaAct.className='nota';
+      notaAct.textContent=act.mensaje;panel.appendChild(notaAct);
+    }
+    if(act.estado==='error'){
+      const accDiag=document.createElement('div');accDiag.className='acciones';
+      const bDiag=document.createElement('button');
+      bDiag.innerHTML=icono('portapapeles')+' Copiar diagnóstico';
+      bDiag.onclick=()=>canary.copiarDiagnosticoActualizacion();
+      const bLog=document.createElement('button');
+      bLog.textContent='Abrir registro';
+      bLog.onclick=()=>canary.abrirRegistroActualizacion();
+      accDiag.append(bDiag,bLog);panel.appendChild(accDiag);
+    }
+    // Favoritos dentro de Configuración (Sergio): fuera, en la
+    // barra, solo queda la estrella de añadir a favoritos.
+    const tituloFav=document.createElement('h3');
+    tituloFav.style.display='flex';tituloFav.style.alignItems='center';tituloFav.style.gap='6px';
+    const txtFav=document.createElement('span');txtFav.innerHTML=icono('estrella-llena')+' Favoritos';
+    txtFav.style.flex='1';
+    const btnPlegar=document.createElement('button');btnPlegar.className='mini';
+    btnPlegar.id='plegar-favoritos';
+    btnPlegar.textContent=favoritosPlegados?'▸ Desplegar':'▾ Plegar';
+    btnPlegar.title=favoritosPlegados?'Mostrar favoritos':'Ocultar favoritos';
+    btnPlegar.onclick=()=>{favoritosPlegados=!favoritosPlegados;pintar();};
+    tituloFav.append(txtFav,btnPlegar);panel.appendChild(tituloFav);
+    const listaFav=document.createElement('div');listaFav.id='lista-favoritos';
+    listaFav.style.display=favoritosPlegados?'none':'';panel.appendChild(listaFav);
+    if(datos.incognito){
+      const pFav=document.createElement('p');pFav.className='nota';
+      pFav.innerHTML=icono('gafas')+' En incógnito no se guardan favoritos.';
+      listaFav.appendChild(pFav);
+    }else if(!(datos.favoritos||[]).length){
+      const pFav=document.createElement('p');pFav.className='nota';
+      pFav.innerHTML='Todavía no hay favoritos. Añade uno con la '+icono('estrella')+' de la barra.';
+      listaFav.appendChild(pFav);
+    }else{
+      for(const fav of datos.favoritos.slice(0,200)){
+        const d=document.createElement('div');d.className='fav';
+        const txt=document.createElement('div');txt.className='txt';
+        const fuerte=document.createElement('strong');fuerte.textContent=fav.titulo||fav.url;
+        const pequeno=document.createElement('small');pequeno.textContent=fav.url;
+        txt.append(fuerte,pequeno);
+        const quitar=document.createElement('button');
+        quitar.textContent='×';quitar.title='Quitar de favoritos';
+        quitar.onclick=e=>{e.stopPropagation();canary.quitarFavorito(fav.url);};
+        d.append(txt,quitar);
+        d.onclick=()=>{canary.cerrarPanel();canary.abrirEnlace(fav.url);};
+        listaFav.appendChild(d);
+      }
+    }
+    const acc=document.createElement('div');acc.className='acciones';
+    const bh=document.createElement('button');bh.className='peligro';bh.innerHTML=icono('papelera')+' Borrar historial';
+    bh.onclick=()=>{if(confirm('¿Borrar todo el historial?'))canary.borrarHistorial();};
+    const bd=document.createElement('button');bd.className='peligro';bd.innerHTML=icono('papelera')+' Borrar caché y datos';
+    bd.onclick=()=>{if(confirm('Esto borra historial, caché y sesiones iniciadas. ¿Seguir?'))canary.borrarDatos();};
+    acc.append(bh,bd);panel.appendChild(acc);
+    const filaInc=document.createElement('label');
+    filaInc.innerHTML=icono('gafas')+' Modo incógnito';
+    const ni=document.createElement('button');ni.className='mini';
+    ni.textContent='Nueva ventana de incógnito';
+    ni.onclick=()=>canary.nuevaVentanaIncognito();
+    filaInc.appendChild(ni);panel.appendChild(filaInc);
+    const filaUso=document.createElement('label');
+    filaUso.innerHTML=icono('cronometro')+' Tiempo de uso (solo en este PC, no se envía)';
+    const valorUso=document.createElement('strong');valorUso.id='tiempo-uso';
+    valorUso.textContent=textoUso(datos.tiempoUsoSegundos||0);
+    filaUso.appendChild(valorUso);panel.appendChild(filaUso);
+    const notaUso=document.createElement('p');notaUso.className='nota';
+    notaUso.textContent='Solo cuenta cuando estás usando el navegador (ventana delante). Minimizado o con otro programa delante no suma.';
+    panel.appendChild(notaUso);
+    const ver=document.createElement('p');ver.className='nota';
+    ver.innerHTML='Canary Navegador '+(datos.version||'')+' — el navegador de CanaryOS '+icono('corazones');
+    panel.appendChild(ver);
+  }
+  panel.scrollTop=scroll;
+  avisarAlto();
+}
+$('cerrar').onclick=()=>canary.cerrarPanel();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')canary.cerrarPanel();
+});
+canary.alEstado(d=>{datos=d;usoBase=d.tiempoUsoSegundos||0;usoRecibido=Date.now();usoActivo=!!d.tiempoUsoActivo;pintar();});
+canary.pedirEstado();
+</script></body></html>

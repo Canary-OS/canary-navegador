@@ -1,0 +1,365 @@
+Canary Navegador para Windows 💙💛
+====================================================
+
+El mismo navegador ligero de CanaryOS Lite, en versión Windows.
+Puedes usarlo portable (descomprimir y abrir) o instalarlo como app.
+
+Versión 1.5.7 — corrección pedida por Sergio:
+- El instalador fallaba con «Windows o el antivirus bloquean la
+  carpeta tras 10 intentos» al intentar renombrar la carpeta
+  vieja en uso. Ahora se instala en una carpeta nueva versionada
+  al lado (CanaryNavegador-1.5.7 en %LOCALAPPDATA%), cierra todos
+  los procesos Canary antes, los accesos directos apuntan a la
+  nueva y la vieja se limpia después solo si se puede; si sigue
+  bloqueada, queda sin molestar y la instalación termina bien.
+- Instalador .exe con el icono ola visible en Windows
+  (CanaryNavegador-Instalar-1.5.7.exe, compilado con NSIS).
+
+Versión 1.5.6 — corrección pedida por Sergio:
+- Al instalar/actualizar se quedaba colgado con una ventana
+  transparente sin terminar. Causa: la actualización iba oculta,
+  borraba la carpeta instalada aunque el proceso o el antivirus
+  tuvieran archivos en uso, y sin progreso ni timeout parecía
+  congelado para siempre. Ahora el progreso se ve también en la
+  actualización automática, se instala en carpeta temporal con
+  respaldo (si algo falla, tu versión anterior queda intacta),
+  cada paso tiene límite de tiempo y, si falla, sale un mensaje
+  claro con registro en %TEMP%\canary-instalador.log. Al terminar
+  reabre el navegador y comprueba que sigue vivo.
+- La ventana del navegador ya no se enseña hasta que pinta:
+  fuera la ventana transparente.
+- Icono del instalador: el .nsi de NSIS lleva el icono ola; en
+  este entorno no hay compilador NSIS, así que la entrega sigue
+  en ZIP con .bat/.ps1 y el asistente gráfico sí lleva el icono.
+
+Versión 1.5.4 — corrección pedida por Sergio:
+- YouTube seguía cortándose con «Se ha producido un error» hacia
+  el 0:44 en el corte de anuncio (1.5.1, 1.5.2 y 1.5.3; en la
+  1.5.0 no pasaba). Lo único que quedaba distinto frente a la
+  1.5.0 era cómo se presenta el navegador: desde la 1.5.1 decía
+  ser Chrome puro. Ahora vuelve a presentarse como en la 1.5.0
+  (Canary Navegador) en todas las webs, sin excepciones.
+  Ojo, decisión de Sergio: prioridad vídeos, así que WhatsApp
+  Web puede volver a rechazar el navegador como hacía antes de
+  la 1.5.1. Si WhatsApp no entra, es por esto.
+- Al abrir esta versión por primera vez se limpia una sola vez
+  la sesión guardada de YouTube (cookies, caché y datos de
+  youtube.com y sus dominios de vídeo e imágenes), por si quedó
+  marcada de las versiones anteriores. Ojo: puede pedirte
+  iniciar sesión en YouTube otra vez. No se borra nada más:
+  favoritos, historial y el resto de webs quedan igual.
+- En YouTube sigue sin tocarse nada (ni red ni script), y
+  reloj de Canarias, uso solo activo, incógnito en Ajustes y
+  favoritos plegables siguen como en 1.5.1-1.5.3.
+
+Versión 1.5.3 — corrección pedida por Sergio:
+- YouTube seguía cortándose con «Se ha producido un error»
+  hacia el corte de anuncio. Ahora en YouTube el navegador no
+  toca nada: ni corta peticiones, ni inyecta el script que
+  silenciaba el anuncio y pulsaba «Saltar» solo. Los anuncios
+  de YouTube pasan como en Chrome (con sonido y botón Saltar
+  para pulsarlo a mano); fuera de YouTube el bloqueador sigue
+  igual. Prioridad: que el vídeo se vea entero.
+
+Versión 1.5.2 — corrección pedida por Sergio:
+- YouTube ya no debe salir con «Se ha producido un error»:
+  en YouTube el bloqueador no corta ninguna petición de red
+  (aunque falte el referrer), no miente sobre códecs VP9/AV1,
+  no capa la calidad y no busca el final del anuncio. El
+  anuncio con botón «Saltar» se salta solo; sin botón pasa
+  silenciado. WhatsApp Web sigue entrando igual que en 1.5.1.
+
+Versión 1.5.1 — novedades pedidas por Sergio:
+- WhatsApp Web ya entra: el navegador se presenta como Chrome
+  moderno, sin la coletilla que WhatsApp rechazaba.
+- El tiempo de uso solo cuenta cuando estás usando el navegador
+  (ventana delante); minimizado o con otro programa delante no suma.
+- El modo incógnito se movió a Configuración ⚙ y en su sitio de
+  la barra va el reloj con la hora de Canarias. También sale la
+  hora de Canarias debajo del título en la página de inicio.
+- Favoritos en Configuración con botón Plegar/Desplegar.
+
+Versión 1.5.0 — novedad pedida por Sergio:
+- Pestañas ilimitadas que se encogen como en CanaryOS: puedes
+  abrir tantas como quieras y se van haciendo estrechas (el
+  título se recorta con …) sin salirse de la ventana, con el
+  botón + siempre visible para abrir otra. Con más de 8
+  pestañas se oculta el botón de separar para ganar sitio.
+
+Versión 1.4.9 — novedad pedida por Sergio:
+- Contador de horas de uso en Configuración ⚙: enseña el tiempo
+  acumulado usando Canary Navegador en este PC (por ejemplo
+  «12 h 34 min»), contando en vivo. Se guarda solo cada 30
+  segundos y al cerrar, y sigue sumando aunque cierres el
+  navegador o actualices a una versión nueva. Empieza a contar
+  desde esta versión.
+
+Versión 1.4.8 — corrección pedida por Sergio:
+- En pantalla completa (vídeo de YouTube o F11) la barra de
+  arriba (pestañas y dirección) ya se oculta y el vídeo ocupa
+  toda la pantalla. Al mover el ratón al borde superior la
+  barra reaparece, y se vuelve a ocultar al bajarlo. Esc sale
+  de la pantalla completa y F11 la alterna.
+
+Versión 1.4.7 — novedades pedidas por Sergio:
+- Instalador gráfico como un programa normal: ventana con la
+  imagen del navegador, botón «Siguiente», página de términos y
+  condiciones de uso (hay que aceptarlos para seguir) y barra de
+  progreso avanzando de verdad mientras se copian los archivos,
+  con el porcentaje y el archivo que va copiando. Al terminar,
+  casilla para abrir el navegador. La actualización automática
+  sigue silenciosa, sin asistente.
+- El navegador recuerda si la ventana estaba maximizada o en
+  pantalla completa (y su tamaño normal): al cerrar y abrir,
+  vuelve igual de grande. La primera vez abre maximizado.
+
+Versión 1.4.6 — corrección pedida por Sergio:
+- El acceso directo del Escritorio seguía enseñando el logo
+  antiguo: Windows guarda los iconos en caché por ruta y el
+  .ico nuevo ocupaba la misma ruta que el viejo. Ahora el
+  instalador/actualización copia el logo transparente con
+  nombre de versión (canary-navegador-1.4.6.ico, ruta nunca
+  cacheada), borra y recrea los accesos directos de
+  Escritorio, menú Inicio y barra de tareas apuntando a ese
+  icono, y refresca la caché de iconos de Windows
+  (ie4uinit -ClearIconCache / -show). Además, al abrirse por
+  primera vez tras actualizar, el propio navegador repite la
+  recreación por si el acceso directo quedó viejo.
+
+Versión 1.4.5 — corrección pedida por Sergio:
+- Quitado el texto personal de la página de inicio y de
+  Configuración ⚙. Ahora dice: «El navegador ligero de
+  CanaryOS, ahora también en Windows.»
+- Quitado el botón del buscador anterior: Google queda como buscador
+  en la página de inicio, en incógnito y en la barra de
+  dirección.
+- Logo con transparencia real: quitadas las esquinas blancas
+  en la página de inicio y en el acceso directo del escritorio
+  (PNG e ICO con canal alfa).
+
+Versión 1.4.4 — correcciones pedidas por Sergio:
+- Actualización automática arreglada de verdad: en el salto
+  1.4.2 -> 1.4.3 fallaba tras los intentos y solo salía el
+  cartel. Causa probable: se reutilizaba la carpeta temporal de
+  extracción y se borraba la anterior; si Windows/Defender tenía
+  bloqueado un archivo viejo, todo fallaba. Ahora cada intento
+  trabaja en una carpeta NUEVA, sin borrar nada viejo, descarga
+  por dos rutas (directa y API) con reanudación, verifica tamaño
+  y SHA256, y descomprime con un descompresor propio que
+  comprueba el CRC de cada archivo (tar/Expand-Archive quedan
+  de reserva). Nunca se abre GitHub.
+- Si algo falla, ya no sale solo el cartel: en Configuración ⚙
+  se ve el MOTIVO y hay botón «📋 Copiar diagnóstico» (y
+  «Abrir registro») para pasarlo y saber qué pasó.
+- Favoritos: en la barra solo queda la ☆ de añadir a
+  favoritos; la lista de favoritos está dentro de
+  Configuración ⚙ (con × para quitar), sin dos estrellas que
+  confundan.
+- Página de inicio: la barra de dirección queda VACÍA con
+  «Buscar o escribir dirección web»; ya no enseña la ruta
+  file://.../inicio.html.
+
+Versión 1.4.3 — corrección pedida por Sergio:
+- Actualizar SIN entrar en GitHub: el navegador comprueba solo
+  si hay versión nueva al arrancar y cada 30 minutos, y la
+  descarga en segundo plano sin abrir nada. Cuando está lista
+  avisa con la pastilla flotante y en Configuración ⚙ sale
+  «✅ Instalar actualización y reiniciar»: un clic, se cierra y
+  se abre solo ya actualizado. Si aún no estaba descargada, el
+  mismo botón la descarga e instala de una vez.
+- Nunca se abre GitHub ni ningún navegador externo para
+  actualizar (en la 1.4.0 un solo fallo de descarga hacía eso:
+  le pasó a Sergio en el salto 1.4.0 -> 1.4.1). Si algo falla
+  tras los reintentos, queda el botón «Reintentar instalación
+  automática» y el motivo queda apuntado en actualizacion.log
+  dentro de la carpeta de datos.
+- Panel y menú ⋯ de Descargas flotantes y compactos, como Edge:
+  el menú se abre encima de la lista sin empujarla y el panel
+  no crece ni tapa toda la página.
+- En Configuración ⚙ puedes apagar «Buscar y descargar
+  actualizaciones solo, en segundo plano» si prefieres hacerlo
+  a mano con el botón «Actualizar navegador».
+
+Versión 1.4.2 — correcciones pedidas por Sergio:
+- Actualización automática robusta: reintenta la comprobación y
+  la descarga (hasta 4 veces) y REANUDA la descarga si se corta,
+  en vez de fallar y abrir GitHub para hacerlo a mano. Elige el
+  ZIP exacto de la versión nueva, verifica tamaño y SHA256, y
+  descomprime con PowerShell o con el tar de Windows si falla.
+  Si aun así falla, queda el botón «Reintentar instalación
+  automática» en Configuración.
+- Avisos flotantes encima de la página, sobre el logotipo, como
+  una pastilla oscura con el logo: ya no sale la franja blanca
+  abajo empujando la página. Al abrir tras actualizar avisa:
+  «✅ Actualización instalada».
+- Menú ⋯ de Descargas como Edge: Abrir página de descargas,
+  Limpiar todo el historial de descargas, Configuración de
+  descargas y Ocultar botón de descargas en la barra (se vuelve
+  a mostrar desde Configuración ⚙).
+- Bloqueador también para anuncios de vídeos de YouTube: corta
+  las rutas de publicidad de YouTube sin tocar el vídeo, pulsa
+  «Saltar anuncio» y cierra los anuncios superpuestos en cuanto
+  aparecen; si un anuncio corto no se puede saltar aún, lo
+  silencia y lo acelera, y al volver el vídeo restaura tu
+  volumen y velocidad. Sin romper la reproducción.
+- Sin la parte azul: pestañas, barra, página de inicio y
+  paneles en oscuro tipo Chrome, como pidió Sergio.
+
+Versión 1.4.1 — corrección pedida por Sergio:
+- Actualización automática silenciosa de verdad: ya no sale la
+  ventana negra de robocopy al instalar. El instalador se relanza
+  oculto aunque la versión antigua lo abra con ventana, cierra el
+  navegador y espera a que muera antes de copiar (antes el .exe
+  seguía en uso: ERROR 5, acceso denegado, y robocopy esperaba
+  30 segundos entre reintentos). Ahora robocopy reintenta solo
+  2 veces esperando 2 segundos y sin mostrar nada.
+- Panel de Configuración flotante y compacto, encima de la
+  página sin empujarla ni encogerla, igual que Descargas.
+  Historial y Favoritos flotan igual. Se cierran con ×, Esc,
+  pulsando otra vez su botón o tocando la página.
+
+Versión 1.4.0 — novedades pedidas por Sergio:
+- Modo incógnito real: botón 🕶 en la barra (o Ctrl+Mayús+N),
+  ventana oscura con su página de inicio. No guarda historial ni
+  favoritos, y las cookies y datos de las páginas viven solo en
+  memoria: se borran al cerrar todas las ventanas de incógnito.
+  Clic derecho en un enlace: «Abrir enlace en una ventana de
+  incógnito». Los archivos descargados sí quedan en tu PC.
+- Panel de Descargas flotante estilo Edge: compacto y oscuro,
+  flota encima de la página sin empujarla (antes ocupaba un
+  espacio exagerado). Lista con icono, «Abrir archivo», ver en
+  carpeta, quitar de la lista (×, no borra el archivo), buscador
+  🔍 y menú ⋯ para borrar toda la lista. Se abre solo al empezar
+  una descarga, como Edge, y se cierra al pulsar en la página.
+- La lista de descargas se recuerda entre sesiones: si un archivo
+  ya no está en el disco (movido o borrado) sale tachado como
+  «Quitados», igual que en Edge. Las descargas de incógnito solo
+  se ven en su ventana y se borran de la lista al cerrarla.
+
+Versión 1.3.1 — correcciones pedidas por Sergio:
+- Instalador arreglado: ya no busca un ZIP portable que no va
+  dentro. Descomprime el ZIP instalador y doble clic en
+  Instalar-CanaryNavegador.bat, junto a la carpeta
+  CanaryNavegador-win32-x64: instala desde esa carpeta.
+- Página principal y barra: escribir google.com (o facebook.com,
+  www.youtube.com...) va directo a esa página, sin buscarlo en
+  DuckDuckGo. Solo busca si no parece una dirección.
+- Actualización automática: en Configuración ⚙, si hay versión
+  nueva en GitHub, el botón la descarga, comprueba su SHA256,
+  la instala sola y reabre el navegador. Sin ir a la web.
+
+Versión 1.3.0 — novedades pedidas por Sergio:
+- Clic derecho como Chrome/Edge: «Guardar imagen como…»,
+  «Guardar enlace como…», «Guardar vídeo/audio como…», abrir en
+  pestaña nueva, copiar dirección/texto, atrás/adelante/recargar
+  y «Guardar página como…». Antes el clic derecho no hacía nada.
+- Configuración (⚙): elegir la carpeta donde se guardan las
+  descargas (botón «Cambiar carpeta…», abrirla o volver a la
+  carpeta Descargas de Windows) y opción «Preguntar dónde
+  guardar cada archivo» para elegir sitio y nombre cada vez.
+- Instalador: borra siempre el acceso directo antiguo y lo crea
+  de nuevo con el logo nuevo (ola canaria) en Escritorio, menú
+  Inicio y barra de tareas si estaba anclado, refrescando la
+  caché de iconos de Windows. Ya no se queda el logo antiguo.
+
+Versión 1.2.0 — novedades pedidas por Sergio:
+- Nuevo logotipo: ola circular blanca, azul y amarilla canaria,
+  en la app, el instalador y la página de inicio.
+- Botón «Actualizar navegador» dentro de Configuración (⚙):
+  comprueba en GitHub (Canary-OS/canary-navegador) si hay una
+  versión nueva y, si la hay, ofrece descargarla. Hasta que se
+  publique la primera Release allí, avisa de que aún no hay
+  ninguna versión publicada.
+- Arreglada la barra azul grande al abrir el Historial: el panel
+  ahora tiene un alto máximo con su propio scroll y ya no empuja
+  la página dejando el fondo azul a la vista.
+- Mover pestañas arrastrando, como Chrome/Edge: arrastra una
+  pestaña a otra posición, y si la sueltas por debajo de la
+  barra se separa en su propia ventana.
+
+Versión 1.1.0 — novedades pedidas por Sergio:
+- Botón «Borrar historial» en el panel de historial y en Configuración.
+- Botón de Descargas (⬇): lista con progreso, abrir archivo,
+  ver en carpeta y abrir la carpeta Descargas.
+- Configuración (⚙): buscador (DuckDuckGo/Google/Bing), bloqueador
+  de anuncios encendido/apagado, borrar historial, borrar caché y
+  datos, y nueva ventana.
+- Separar pestañas: botón ⧉ en cada pestaña para pasarla a su propia
+  ventana sin recargar. Ctrl+N abre ventana nueva.
+- Bloqueador de anuncios propio: corta dominios de publicidad y
+  rastreo, oculta huecos de anuncios y en YouTube oculta las capas
+  de anuncio y pulsa «Saltar anuncio» cuando aparece. En
+  Configuración ves cuántos ha bloqueado en la sesión.
+
+CÓMO INSTALARLO COMO APP (Windows)
+----------------------------------
+1. Descomprime CanaryNavegador-Instalar-1.5.4.zip entero.
+2. Doble clic en Instalar-CanaryNavegador.bat (queda junto a la
+   carpeta CanaryNavegador-win32-x64; no lo saques de ahí). Se
+   abre el asistente gráfico: Siguiente, acepta los términos y
+   mira la barra de progreso hasta que termine.
+3. Se instala en tu usuario (%LOCALAPPDATA%\CanaryNavegador), sin
+   pedir administrador, y crea accesos directos en el Escritorio
+   y en el menú Inicio, como Chrome.
+4. Para desinstalar: Desinstalar-CanaryNavegador.bat dentro de esa
+   carpeta. Favoritos e historial quedan en %APPDATA%\canary-navegador.
+
+CÓMO USARLO PORTABLE
+--------------------
+1. Descomprime CanaryNavegador-Windows-portable.zip donde quieras.
+2. Abre CanaryNavegador-win32-x64 y doble clic en CanaryNavegador.exe.
+3. Si SmartScreen avisa, «Más información» → «Ejecutar de todas formas».
+   Es normal: no está firmado con certificado de pago.
+
+QUÉ TRAE
+--------
+- Pestañas (+ o Ctrl+T, cerrar × o Ctrl+W, separar ⧉, Ctrl+N ventana,
+  arrastrar para reordenar o separar soltando abajo).
+- Barra de dirección y búsqueda (Ctrl+L), con Google como buscador.
+- Atrás, adelante, recargar (Ctrl+R) e inicio oscuro con logo.
+- Añadir a favoritos ☆ en la barra; lista de favoritos dentro
+  de Configuración ⚙. Historial ◷ (300 páginas) con borrado.
+- Descargas ⬇ a la carpeta que elijas en Configuración (o
+  preguntando cada vez), con panel flotante estilo Edge y
+  progreso (Ctrl+J). Clic derecho para guardar imagen, enlace,
+  vídeo o página como quieras.
+- Modo incógnito 🕶 (Ctrl+Mayús+N): ventana oscura sin historial
+  ni cookies guardadas.
+- Configuración ⚙ con botón «Actualizar navegador», actualización
+  en segundo plano sin entrar en GitHub y bloqueador de anuncios.
+- Datos en %APPDATA%\canary-navegador.
+
+REQUISITOS
+----------
+- Windows 10 u 11 de 64 bits, unos 300 MB libres.
+
+LIMITACIONES HONESTAS
+---------------------
+- Hecho con Electron (Chromium): más pesado que en CanaryOS
+  (allí 113-201 MB de RAM; aquí unos 200-400 MB según pestañas).
+  A cambio las webs van como en Chrome/Edge, Google incluido.
+- Bloqueador propio con lista corta: bloquea la publicidad más
+  común, pero no es uBlock Origin; algún anuncio puede colarse y
+  en YouTube no puede saltar anuncios sin botón de salto que
+  vengan integrados en el vídeo.
+- Sin DRM Widevine: Netflix puede no reproducir; YouTube sí.
+- Sin firma: SmartScreen puede avisar. El instalador manual es
+  un asistente gráfico en PowerShell lanzado por el .bat
+  (instala igual como app); queda el guion NSIS en instalador/
+  para hacer un .exe cuando haya NSIS disponible.
+- Actualización desde Configuración ⚙: comprueba las Releases de
+  Canary-OS/canary-navegador en GitHub y, si hay versión nueva,
+  la descarga e instala automáticamente (con comprobación
+  SHA256 cuando GitHub lo publica). Sin sincronización.
+- Verificado con tests y arranque del mismo código en Linux;
+  la 1.4.7 aún no está probada en un Windows real (la 1.4.0 sí se
+  actualizó sola en el PC de Sergio, con la ventana de robocopy
+  que esta versión corrige; la 1.1.0 también:
+  Sergio la instaló y dijo que está muy bien).
+
+CÓMO COMPILARLO TÚ (opcional)
+-----------------------------
+Node.js, en esta carpeta: npm install / npm run probar /
+npm run empaquetar-windows
+
+Hecho entre Sergio y Yago, como CanaryOS. 💙💛

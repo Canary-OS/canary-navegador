@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Canary Navegador</title>
+<style>
+/* 0.9.5: claro de fábrica, oscuro opcional; incógnito siempre oscuro. */
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",sans-serif;background:#d7e3f2;color:#1e293b;overflow:hidden}
+#pestanas{display:flex;gap:4px;padding:6px 6px 0;align-items:flex-end;height:40px;background:#d7e3f2;overflow:hidden}
+/* 1.5.0: pestañas ilimitadas que se encogen como en CanaryOS (Edge):
+   cada una cede sitio, el título se recorta y el + siempre visible. */
+.pestana{display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0;max-width:210px;padding:7px 8px;border-radius:8px 8px 0 0;overflow:hidden;
+background:#b9cde6;color:#334155;cursor:pointer;font-size:13px;white-space:nowrap}
+.pestana.activa{background:#fff;color:#0f172a;font-weight:600}
+.pestana .titulo{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pestana button{flex:none;border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:0 2px}
+#nueva{flex:none;border:0;background:#ffd600;color:#202124;font-weight:bold;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:18px}
+#barra{display:flex;gap:5px;padding:7px 8px;background:#fff;height:52px;align-items:center}
+#barra button{border:1px solid transparent;background:transparent;color:#334155;border-radius:8px;
+min-width:36px;height:36px;cursor:pointer;font-size:16px}
+#barra button:disabled{opacity:.35;cursor:default}
+#direccion{flex:1;height:36px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;border-radius:18px;padding:0 15px;font-size:14px;outline:none}
+#direccion:focus{border-color:#2563eb;background:#fff}
+#reloj{flex:none;font-size:14px;font-weight:600;color:#334155;white-space:nowrap;padding:0 4px}
+body.oscuro #reloj,body.incognito #reloj{color:#ffd600}
+#barra button:hover{background:#e2e8f0}
+body.oscuro{background:#202124;color:#e8eaed}
+body.oscuro #pestanas{background:#202124}
+body.oscuro .pestana{background:#35363a;color:#dadce0}
+body.oscuro .pestana.activa{background:#3c4043;color:#fff}
+body.oscuro #barra{background:#35363a}
+body.oscuro #barra button{color:#e8eaed}
+body.oscuro #barra button:hover{background:#4a4d51}
+body.oscuro #direccion{background:#202124;color:#fff;border-color:transparent}
+body.oscuro #direccion:focus{border-color:#8ab4f8}
+.pestana.arrastrando{opacity:.45}
+.pestana.destino-izquierda{box-shadow:inset 3px 0 0 #ffd600}
+.pestana.destino-derecha{box-shadow:inset -3px 0 0 #ffd600}
+body.incognito #pestanas{background:#1f1f1f}
+body.incognito .pestana{background:#3a3a3a;color:#ddd}
+body.incognito .pestana.activa{background:#2b2b2b;color:#fff}
+body.incognito #barra{background:#2b2b2b}
+body.incognito #barra button{background:#3a3a3a;color:#fff;border-color:#555}
+body.incognito #direccion{background:#1f1f1f;color:#fff;border-color:#555}
+.incognito-badge{flex:none;margin-left:auto;color:#ffd600;font-size:13px;font-weight:600;padding:0 10px 9px;white-space:nowrap}
+#aviso{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:30;
+display:none;align-items:center;gap:10px;background:#2b2b2b;color:#fff;
+border:1px solid #454545;border-radius:26px;padding:8px 18px 8px 10px;
+box-shadow:0 10px 32px rgba(0,0,0,.55);font-size:14px;max-width:92vw;pointer-events:none}
+#aviso img{width:28px;height:28px;flex:none}
+#aviso span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style></head><body>
+<div id="aviso"><img src="../assets/canary-navegador.png" alt=""><span id="aviso-texto"></span></div>
+<div id="pestanas"></div>
+<div id="barra">
+  <button id="atras" title="Atrás" data-icono="atras" data-tam="18"></button>
+  <button id="adelante" title="Adelante" data-icono="adelante" data-tam="18"></button>
+  <button id="recargar" title="Recargar" data-icono="actualizar" data-tam="18"></button>
+  <button id="inicio" title="Inicio" data-icono="casa" data-tam="18"></button>
+  <input id="direccion" placeholder="Buscar o escribir dirección web">
+  <button id="estrella" title="Añadir a favoritos" data-icono="estrella" data-tam="18"></button>
+  <button id="historial" title="Historial" data-icono="reloj" data-tam="18"></button>
+  <button id="descargas" title="Descargas (Ctrl+J)" data-icono="descargar" data-tam="18"></button>
+  <span id="reloj" title="Hora en Canarias"><span data-icono="reloj"></span> --:--:--</span>
+  <button id="configuracion" title="Configuración" data-icono="engranaje" data-tam="18"></button>
+</div>
+<script src="iconos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let datos={pestanas:[],favoritos:[],historial:[],descargas:[],config:{}};
+let idArrastrada=null;
+function pintar(){
+  const cont=$('pestanas');cont.innerHTML='';
+  for(const p of datos.pestanas){
+    const d=document.createElement('div');
+    d.className='pestana'+(p.id===datos.activaId?' activa':'');
+    const t=document.createElement('span');t.className='titulo';
+    t.textContent=(p.cargando?'… ':'')+p.titulo;t.title=p.titulo;
+    const sep=document.createElement('button');sep.textContent='⧉';
+    if(datos.pestanas.length>8)sep.style.display='none';
+    sep.title='Separar pestaña en otra ventana';
+    sep.onclick=e=>{e.stopPropagation();canary.separarPestana(p.id);};
+    const x=document.createElement('button');x.textContent='×';x.title='Cerrar pestaña';
+    x.onclick=e=>{e.stopPropagation();canary.cerrarPestana(p.id);};
+    d.append(t,sep,x);d.onclick=()=>canary.activarPestana(p.id);
+    d.draggable=true;d.dataset.id=p.id;
+    d.title='Arrastra para mover la pestaña; suéltala abajo para separarla en otra ventana';
+    d.ondragstart=e=>{
+      idArrastrada=p.id;d.classList.add('arrastrando');
+      e.dataTransfer.effectAllowed='move';
+      try{e.dataTransfer.setData('text/plain',String(p.id));}catch(_){}
+    };
+    d.ondragend=e=>{
+      d.classList.remove('arrastrando');
+      document.querySelectorAll('.destino-izquierda,.destino-derecha')
+        .forEach(el=>el.classList.remove('destino-izquierda','destino-derecha'));
+      // Soltarla por debajo de la barra la separa en su ventana, como Chrome.
+      if(e.clientY>120&&datos.pestanas.length>1)canary.separarPestana(p.id);
+      idArrastrada=null;
+    };
+    d.ondragover=e=>{
+      if(idArrastrada==null||idArrastrada===p.id)return;
+      e.preventDefault();e.dataTransfer.dropEffect='move';
+      const mitad=d.getBoundingClientRect().left+d.offsetWidth/2;
+      d.classList.toggle('destino-izquierda',e.clientX<mitad);
+      d.classList.toggle('destino-derecha',e.clientX>=mitad);
+    };
+    d.ondragleave=()=>d.classList.remove('destino-izquierda','destino-derecha');
+    d.ondrop=e=>{
+      e.preventDefault();
+      if(idArrastrada==null||idArrastrada===p.id)return;
+      const mitad=d.getBoundingClientRect().left+d.offsetWidth/2;
+      if(e.clientX<mitad){canary.moverPestana(idArrastrada,p.id);}
+      else{
+        const i=datos.pestanas.findIndex(q=>q.id===p.id);
+        const siguiente=datos.pestanas[i+1];
+        canary.moverPestana(idArrastrada,siguiente?siguiente.id:null);
+      }
+      idArrastrada=null;
+    };
+    cont.appendChild(d);
+  }
+  cont.ondragover=e=>{if(idArrastrada!=null&&e.target===cont){e.preventDefault();e.dataTransfer.dropEffect='move';}};
+  cont.ondrop=e=>{
+    if(idArrastrada!=null&&e.target===cont){e.preventDefault();canary.moverPestana(idArrastrada,null);idArrastrada=null;}
+  };
+  const nueva=document.createElement('button');nueva.id='nueva';nueva.textContent='+';
+  nueva.title='Nueva pestaña';nueva.onclick=()=>canary.nuevaPestana();
+  cont.appendChild(nueva);
+  document.body.classList.toggle('incognito',!!datos.incognito);
+  document.body.classList.toggle('oscuro',
+    !datos.incognito&&!!datos.config&&datos.config.tema==='oscuro');
+  document.title=datos.incognito?'Incógnito — Canary Navegador':'Canary Navegador';
+  if(datos.incognito){
+    const badge=document.createElement('span');badge.className='incognito-badge';
+    badge.innerHTML=icono('gafas')+' Incógnito';cont.appendChild(badge);
+  }
+  const enCurso=(datos.descargas||[]).filter(d=>d.estado==='descargando').length;
+  $('descargas').innerHTML=icono('descargar',18)+(enCurso?' '+enCurso:'');
+  $('descargas').title=enCurso?('Descargando '+enCurso+'… (Ctrl+J)'):'Descargas (Ctrl+J)';
+  if(document.activeElement!==$('direccion')){
+    const u=datos.url||'';
+    $('direccion').value=/^file:/i.test(u)&&/\/(inicio|incognito|descargas-pagina)\.html/i.test(u)?'':u;
+  }
+  $('atras').disabled=!datos.puedeAtras;
+  $('adelante').disabled=!datos.puedeAdelante;
+  $('estrella').innerHTML=icono(datos.esFavorito?'estrella-llena':'estrella',18);
+  $('estrella').title=datos.esFavorito?'Quitar de favoritos':'Añadir a favoritos';
+  $('descargas').style.display=(datos.config&&datos.config.ocultarBotonDescargas)?'none':'';
+}
+$('atras').onclick=()=>canary.atras();
+$('adelante').onclick=()=>canary.adelante();
+$('recargar').onclick=()=>canary.recargar();
+$('inicio').onclick=()=>canary.inicio();
+$('estrella').onclick=()=>canary.alternarFavorito();
+$('historial').onclick=()=>canary.alternarPanel('Historial');
+$('descargas').onclick=()=>canary.alternarPanelDescargas();
+$('configuracion').onclick=()=>canary.alternarPanel('Configuración');
+$('direccion').addEventListener('focus',()=>{canary.cerrarPanelDescargas();canary.cerrarPanel();});
+$('direccion').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){canary.ir($('direccion').value);$('direccion').blur();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){canary.cerrarPanel();canary.cerrarPanelDescargas();}
+  if(e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();canary.nuevaPestana();}
+  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='n'){e.preventDefault();canary.nuevaVentanaIncognito();}
+  else if(e.ctrlKey&&e.key.toLowerCase()==='n'){e.preventDefault();canary.nuevaVentana();}
+  if(e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();if(datos.activaId)canary.cerrarPestana(datos.activaId);}
+  if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();$('direccion').focus();$('direccion').select();}
+  if(e.ctrlKey&&e.key.toLowerCase()==='r'){e.preventDefault();canary.recargar();}
+  if(e.ctrlKey&&e.key.toLowerCase()==='j'){e.preventDefault();canary.alternarPanelDescargas();}
+});
+canary.alEstado(d=>{datos=d;pintar();});
+let temporizadorAviso=null;
+canary.alAviso(texto=>{
+  const a=$('aviso');$('aviso-texto').textContent=texto;a.style.display='flex';
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso=setTimeout(()=>{a.style.display='none';},6000);
+});
+// 1.5.1: reloj hora de Canarias donde estaba el botón incógnito
+// (incógnito ahora vive en Configuración ⚙).
+function pintarReloj(){
+  try{$('reloj').innerHTML=icono('reloj')+' '+new Intl.DateTimeFormat('es-ES',
+    {timeZone:'Atlantic/Canary',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());}catch(_){}
+}
+pintarReloj();setInterval(pintarReloj,1000);
+canary.pedirEstado();
+</script></body></html>
